@@ -45,11 +45,16 @@ table{border-collapse:collapse;width:100%;font-size:13px}td{border-top:1px solid
 details.tt{border:1px solid var(--bd);border-radius:10px;padding:0 10px 8px;margin:8px 0}details>summary{cursor:pointer;font-weight:700;padding:8px 0}details.fx{margin-top:8px;font-size:12px}details.fx summary{font-weight:600;color:var(--mu)}
 .hint{color:var(--mu);font-size:12px}.tmp{filter:drop-shadow(0 0 3px #f59e0b) drop-shadow(0 0 5px #f59e0b)}
 #phb{font-size:12px;color:var(--mu);margin-top:6px}#phb b{color:var(--tx)}#tabs button.p2{border:1px dashed #f59e0b}.bg.ph{background:#16a34a}.bg.ph.p2{background:#d97706}
+.fm .p:not(.fx){opacity:var(--dp,.42)!important}.fm .lt:not(.fx){opacity:var(--dl,.6)!important}#fw label{font-size:12px;display:flex;align-items:center;gap:4px;color:var(--mu);white-space:nowrap}#fw input[type=range]{width:90px;padding:0}.fm .p.fx,.fm .lt.fx{opacity:1!important}
+.p.fx{filter:drop-shadow(0 0 3px #facc15) drop-shadow(0 0 8px #facc15)}
+.fm .wr.fx path:nth-of-type(1){stroke:#facc15!important;stroke-opacity:1!important;stroke-width:11px}.fm .wr.fx path:nth-of-type(2){stroke-width:5px}.fm .wr.fx circle{r:6px}
+.mk .ring{transform-box:fill-box;transform-origin:center;animation:pg 1.2s ease-out infinite}
+#cap{position:absolute;left:8px;bottom:8px;max-width:min(560px,calc(100% - 250px));display:none;background:var(--pn);border:2px solid #facc15;border-radius:10px;padding:8px 10px;font-size:13px;z-index:4;pointer-events:none}#cap small{display:block;color:var(--mu);font-size:11px;margin-top:3px}
 </style></head><body>
 <header><h1>CSE350 12-Key Touch Synthesizer<small>Breadboard build guide (V2) · four 830-hole boards, built in two phases · TTP223 + ULN2803A</small></h1><div id="tabs"></div><div id="phb"><b>Phase 1 · you have 3 full boards:</b> build Stages 0–4 now (they only use Boards 1–3). <b>Phase 2 · when the 4th full board arrives:</b> Stages 5–6, then the full circuit. Tabs with a dashed outline need Board 4.</div></header>
 <main><section><div id="vp"><svg id="sv"><g id="world"></g></svg>
-<div id="fw"><input id="fd" placeholder="Find hole, e.g. 2:H42" aria-label="Find hole"></div>
-<div id="ctl"><button id="zo">−</button><span id="zl">100%</span><button id="zi">+</button><button id="zf">Fit</button><button id="wb" title="Wires: on / faded / hidden (key W)">Wires: on</button><button id="lbb" title="Key L">Labels: on</button><button id="pnl">Side panel</button><button id="fsb">Full screen</button></div></div>
+<div id="fw"><label title="How much the rest of the circuit fades when a checklist point is highlighted">Dim <input type="range" id="dm" min="0" max="95" value="58" aria-label="Dim strength"><span id="dmv">58%</span></label></div>
+<div id="cap"></div><div id="ctl"><button id="zo">−</button><span id="zl">100%</span><button id="zi">+</button><button id="zf">Fit</button><button id="wb" title="Wires: on / faded / hidden (key W)">Wires: on</button><button id="lbb" title="Key L">Labels: on</button><button id="pnl">Side panel</button><button id="fsb">Full screen</button></div></div>
 <div class="nav"><button id="pv">← Previous</button><span id="pg"></span><button id="nx">Next →</button></div>
 <div class="nav lg"><span><i style="background:#dc2626"></i>9 V</span><span><i style="background:#f97316"></i>5 V</span><span><i style="background:#1f2937"></i>GND</span><span><i style="background:#16a34a"></i>signal wires</span><span><i style="background:#4ade80"></i>chip pin wired</span><span><i style="border:2px solid #f87171;background:none;width:8px;height:8px"></i>pin not used</span><span>Hover a part to identify it · scroll or pinch to zoom · drag to pan · double-click to zoom · keys: ←/→ stage, +/− zoom, 0 fit, W wires, L labels · addresses read board:row+column (2:H42 = Board 2, row H, column 42)</span></div></section>
 <aside id="side"></aside></main><div id="tt"></div>
@@ -258,8 +263,8 @@ function ap(){world.setAttribute("transform",`translate(${T.x} ${T.y}) scale(${T
 function zm(f,x,y){const k=Math.max(.15,Math.min(9,T.k*f));T.x=x-(x-T.x)*k/T.k;T.y=y-(y-T.y)*k/T.k;T.k=k;ap()}
 function fit(){const r=vp.getBoundingClientRect(),W=cx(63)+30,H=TP+vis.length*SL-40,k=Math.min(r.width/W,r.height/H)*.97;T={k,x:(r.width-W*k)/2,y:8};ap()}
 function focus(x,y,k){const r=vp.getBoundingClientRect();T={k,x:r.width/2-x*k,y:r.height/2-y*k};ap()}
-function render(){let s="",tp="";vis.forEach((b,i)=>s+=board(b,i));const o={i:0,q:0,v:0,u:0,s:0,r:1,c:1,d:1,w:2,t:3,x:3};
- P.filter(p=>cur==7?!hid.has(p.s):p.s<=cur).sort((a,b)=>o[a.t]-o[b.t]).forEach(p=>{const g=draw(p);if(!g)return;const tx=[],b=g.replace(/<text[\s\S]*?<\/text>/g,m=>(tx.push(m),"")),dm=cur>0&&cur<7&&p.s<cur?" dm":"";s+=`<g class="p${dm}${p.t=="w"?" wr":""}" data-i="${p.i}">${b}</g>`;if(tx.length)tp+=`<g class="lt${dm}${p.t=="w"?" wt":""}">${tx.join("")}</g>`});world.innerHTML=s+tp}
+function render(){world.classList.remove("fm");const cp=$("#cap");if(cp)cp.style.display="none";let s="",tp="";vis.forEach((b,i)=>s+=board(b,i));const o={i:0,q:0,v:0,u:0,s:0,r:1,c:1,d:1,w:2,t:3,x:3};
+ P.filter(p=>cur==7?!hid.has(p.s):p.s<=cur).sort((a,b)=>o[a.t]-o[b.t]).forEach(p=>{const g=draw(p);if(!g)return;const tx=[],b=g.replace(/<text[\s\S]*?<\/text>/g,m=>(tx.push(m),"")),dm=cur>0&&cur<7&&p.s<cur?" dm":"";s+=`<g class="p${dm}${p.t=="w"?" wr":""}" data-i="${p.i}">${b}</g>`;if(tx.length)tp+=`<g class="lt${dm}${p.t=="w"?" wt":""}" data-li="${p.i}">${tx.join("")}</g>`});world.innerHTML=s+tp}
 function go(n){cur=n;vis=BD[n];hid=new Set();render();const st=ST[n],ps=P.filter(p=>n==7||p.s==n);const bom={};ps.forEach(p=>{if(p.t!="t"&&p.t!="x"){const k=p.t=="w"?"Jumper wires":p.n.replace(/ \(.*/,"").replace(/^U\d+\w* /,"");bom[k]=(bom[k]||0)+1}});
  const steps=n==7?ST.slice(0,7).map((s,i)=>`<li data-go="${i}"><span><b>${s.t}</b>${s.g.split(".")[0]}.</span></li>`).join(""):ps.filter(p=>p.t!="t").map(p=>`<li class="${lsg(p.i)?"dn":""}" data-i="${p.i}"><input type="checkbox" aria-label="done" ${lsg(p.i)?"checked":""}><span><b>${p.n}</b><code>${p.d}</code>${p.tip?"<br>"+p.tip:""}</span></li>`).join("");
  $("#side").innerHTML=`<h2>${st.t}</h2><p>${st.g}</p>${st.w.map(x=>`<div class="wn">⚠ ${x}</div>`).join("")}${n==7?`<h3>Show stages</h3><div class="ch">${[0,1,2,3,4,5,6].map(i=>`<button class="on" data-h="${i}">${i}</button>`).join("")}</div>`:""}<h3>${n==7?"Whole circuit":"Parts in this stage"}</h3><div class="ch">${Object.entries(bom).map(([k,v])=>`<span>${v}× ${k}</span>`).join("")}</div><h3>${n==7?"Jump to a stage":"Placement steps"} <em id="pgs"></em> <small>${n==7?"":"hover = highlight on board · click = zoom to it"}</small></h3><ol id="steps">${steps}</ol><h3>Test before moving on</h3><table>${st.ts.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td></tr>`).join("")}</table>`;
@@ -273,7 +278,7 @@ $("#pv").onclick=()=>go(cur-1);$("#nx").onclick=()=>go(cur+1);$("#zf").onclick=f
 $("#zi").onclick=()=>zm(1.3,vp.clientWidth/2,vp.clientHeight/2);$("#zo").onclick=()=>zm(1/1.3,vp.clientWidth/2,vp.clientHeight/2);
 $("#fsb").onclick=()=>{vp.classList.toggle("fs");$("#fsb").textContent=vp.classList.contains("fs")?"Exit full screen":"Full screen";fit()};
 addEventListener("keydown",e=>{if(e.target.tagName=="INPUT")return;const k=e.key,c=[vp.clientWidth/2,vp.clientHeight/2];if(k=="Escape"&&vp.classList.contains("fs"))$("#fsb").click();else if(k=="ArrowRight"&&cur<7)go(cur+1);else if(k=="ArrowLeft"&&cur>0)go(cur-1);else if(k=="+"||k=="=")zm(1.3,...c);else if(k=="-")zm(1/1.3,...c);else if(k=="0")fit();else if(k=="w")$("#wb").click();else if(k=="l")$("#lbb").click()});addEventListener("resize",fit);
-$("#fd").addEventListener("keydown",e=>{if(e.key!="Enter")return;const m=e.target.value.trim().toUpperCase().match(/^(\d):([A-J])(\d+)$/);if(!m)return;if(!vis.includes(+m[1]))go(7);const i=vis.indexOf(+m[1]),x=cx(+m[3]),y=TP+i*SL+RY[m[2]];focus(x,y,3.5);world.insertAdjacentHTML("beforeend",`<circle class="ping" cx="${x}" cy="${y}" r="8" fill="none" stroke="#ef4444" stroke-width="2"/>`);setTimeout(()=>world.querySelectorAll(".ping").forEach(c=>c.remove()),4200)});
+($("#fd")||{addEventListener(){}}).addEventListener("keydown",e=>{if(e.key!="Enter")return;const m=e.target.value.trim().toUpperCase().match(/^(\d):([A-J])(\d+)$/);if(!m)return;if(!vis.includes(+m[1]))go(7);const i=vis.indexOf(+m[1]),x=cx(+m[3]),y=TP+i*SL+RY[m[2]];focus(x,y,3.5);world.insertAdjacentHTML("beforeend",`<circle class="ping" cx="${x}" cy="${y}" r="8" fill="none" stroke="#ef4444" stroke-width="2"/>`);setTimeout(()=>world.querySelectorAll(".ping").forEach(c=>c.remove()),4200)});
 function tip(e){const g=e.target.closest&&e.target.closest("[data-i]");if(!g||!g.closest("#world")){tt.style.display="none";return}const p=P[g.dataset.i];tt.innerHTML=`<b>${p.n}</b><br>${p.tip||""}<div>${p.d}</div>`;tt.style.display="block";const r=tt.getBoundingClientRect();tt.style.left=Math.max(4,Math.min(e.clientX+14,innerWidth-r.width-8))+"px";tt.style.top=Math.max(4,Math.min(e.clientY+14,innerHeight-r.height-8))+"px"}
 const pts=new Map();let ld=0;
 vp.addEventListener("pointerdown",e=>{if(e.target.closest("#ctl,#fw"))return;pts.set(e.pointerId,e);ld=0;tip(e)});
@@ -287,10 +292,10 @@ P.forEach(p=>{if(p.ph=="t"||p.tt||"ixt".includes(p.t))return;p.e.forEach(a=>{con
 P.forEach(p=>{if(p.t=="i"){const b=+p.e[0][0],c=+p.e[0].split("F")[1],h=p.pn/2,nm=PN[p.nm.split(" ")[1]]||[];p.nc=[];for(let k=0;k<h;k++){if(!OC.has(ok(b,"F",c+k)))p.nc.push(k+1);if(!OC.has(ok(b,"A",c+k)))p.nc.push(p.pn-k)}p.nc.sort((x,y)=>x-y);p.tip+=" Pins not wired to anything: "+(p.nc.map(n=>n+" ("+(nm[n-1]||"")+")").join(", ")||"none, every pin is used")+"."}
  else if("qvusm".includes(p.t)){const m=pa(p.e[0]),L={m:["OUT","VCC","GND"],q:["C","B","E"],v:["IN","GND","OUT"],s:["left","middle","right"],u:["pin 1","wiper","pin 3"]}[p.t],r=[];for(let k=0;k<3;k++)if(!(OC.get(ok(m.b,m.r,m.c+k))||[]).some(i=>i!=p.i))r.push(L[k]+" (column "+(m.c+k)+")");p.tip+=" Pin check: "+(r.length?"not used: "+r.join(", ")+". The other pins are wired.":"all 3 pins are wired.")}});
 function vsh(p){if(cur==7)return p.ph!="t"&&!hid.has(p.s);if(p.ph=="t")return tab==1&&p.s<=cur&&(p.u||p.s)>=cur;if(p.ph=="f")return p.s<cur||(p.s==cur&&tab==2);return p.s<=cur}
-function render(){let s="",tp="";vis.forEach((b,i)=>s+=board(b,i));const o={i:0,m:0,q:0,v:0,u:0,s:0,r:1,c:1,d:1,w:2,t:3,x:3};
- P.filter(vsh).sort((a,b)=>o[a.t]-o[b.t]).forEach(p=>{const g=draw(p);if(!g)return;const tx=[],b=g.replace(/<text[\s\S]*?<\/text>/g,m=>(tx.push(m),"")),dm=cur>0&&cur<7&&p.s<cur&&p.ph!="t"?" dm":"",x=(p.t=="w"?" wr":"")+(p.ph=="t"?" tmp":"");s+=`<g class="p${dm}${x}" data-i="${p.i}">${b}</g>`;if(tx.length)tp+=`<g class="lt${dm}${p.t=="w"?" wt":""}">${tx.join("")}</g>`});world.innerHTML=s+tp}
+function render(){world.classList.remove("fm");const cp=$("#cap");if(cp)cp.style.display="none";let s="",tp="";vis.forEach((b,i)=>s+=board(b,i));const o={i:0,m:0,q:0,v:0,u:0,s:0,r:1,c:1,d:1,w:2,t:3,x:3};
+ P.filter(vsh).sort((a,b)=>o[a.t]-o[b.t]).forEach(p=>{const g=draw(p);if(!g)return;const tx=[],b=g.replace(/<text[\s\S]*?<\/text>/g,m=>(tx.push(m),"")),dm=cur>0&&cur<7&&p.s<cur&&p.ph!="t"?" dm":"",x=(p.t=="w"?" wr":"")+(p.ph=="t"?" tmp":"");s+=`<g class="p${dm}${x}" data-i="${p.i}">${b}</g>`;if(tx.length)tp+=`<g class="lt${dm}${p.t=="w"?" wt":""}" data-li="${p.i}">${tx.join("")}</g>`});world.innerHTML=s+tp}
 const lip=p=>`<li class="${lsg(p.i)?"dn":""}" data-i="${p.i}"><input type="checkbox" data-k="${p.i}" ${lsg(p.i)?"checked":""} aria-label="done"><span><b>${p.n}</b> <code class="ad">${p.d}</code>${p.tip?"<small>"+p.tip+"</small>":""}</span></li>`;
-const rw=(k,h,a)=>`<li class="${lsg(k)?"dn":""}"${a?` data-a="${a}"`:""}><input type="checkbox" data-k="${k}" ${lsg(k)?"checked":""} aria-label="done"><span>${h}</span></li>`;
+const rw=(k,h,a)=>`<li class="${lsg(k)?"dn":""}" data-t="${(k.match(/^t(.+?)_/)||[])[1]||""}"${a?` data-a="${a}"`:""}><input type="checkbox" data-k="${k}" ${lsg(k)?"checked":""} aria-label="done"><span>${h}</span></li>`;
 function items(ps){const g={};ps.forEach(p=>(g[p.g]=g[p.g]||[]).push(p));return Object.entries(g).map(([n,a])=>`<h4>${n} <em>${a.length}</em></h4><ul>${a.map(lip).join("")}</ul>`).join("")}
 function tests(n){return TT[n].map(T=>{const k="t"+T.id+"_",ps=P.filter(p=>p.tt==T.id);return`<details open class="tt"><summary>${T.t}</summary>${T.s||ps.length?`<h5>Set up</h5><ul>${(T.s||[]).map((x,i)=>rw(k+"s"+i,x)).join("")}${ps.map(lip).join("")}</ul>`:""}<h5>Measure</h5><ul>${T.m.map((x,i)=>rw(k+"m"+i,x[0]+" <b class=\"ex\">"+x[1]+"</b>"+(x[2]?" <button class=\"loc\">📍 "+x[2].replace(/^\d:/,"")+"</button>":""),x[2])).join("")}</ul>${T.r?`<h5 class="rm">Then take off</h5><ul>${T.r.map((x,i)=>rw(k+"r"+i,x)).join("")}</ul>`:""}${T.f?`<details class="fx"><summary>If it fails</summary><table>${T.f.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("")}</table></details>`:""}</details>`}).join("")}
 function prog(){const c=[...document.querySelectorAll("#side [data-k]")],d=c.filter(x=>x.checked).length;$("#pbi").style.width=(c.length?d/c.length*100:0)+"%";$("#pbt").textContent=d+" / "+c.length+" ticked"}
@@ -310,6 +315,51 @@ document.addEventListener("click",e=>{const t=e.target,tb=t.closest("[data-tab]"
  if(t.closest("#rst")){document.querySelectorAll("#side [data-k]").forEach(c=>{c.checked=false;c.closest("li").classList.remove("dn");lss(c.dataset.k,0)});prog();return}
  const li=t.closest("#side li[data-i]");if(li){const el=world.querySelector(`[data-i="${li.dataset.i}"]`);if(el){const b=el.getBBox();focus(b.x+b.width/2,b.y+b.height/2,Math.min(4,Math.max(2.2,260/Math.max(b.width,b.height))))}return}
  const la=t.closest("#side li[data-a]");if(la)zaddr(la.dataset.a)});
+/* ---------- click a checklist point: show it on the board, dim the rest ---------- */
+let clk=0;
+vp.addEventListener("pointerdown",e=>{clk=0;vp.dataset.sx=e.clientX;vp.dataset.sy=e.clientY});
+addEventListener("pointerup",e=>{clk=Math.hypot(e.clientX-(+vp.dataset.sx||0),e.clientY-(+vp.dataset.sy||0))});
+function clearFocus(){world.classList.remove("fm");world.querySelectorAll(".fx").forEach(x=>x.classList.remove("fx"));world.querySelectorAll(".mk").forEach(x=>x.remove());$("#cap").style.display="none"}
+const hasAt=(p,a)=>{const A=pa(a);return p.e.some(e=>{if(e==a)return true;if(!"qvusm".includes(p.t)||A.k!="h")return false;const E=pa(e);return E.k=="h"&&E.b==A.b&&E.r==A.r&&A.c>=E.c&&A.c<=E.c+2})};
+function rowTargets(li){const T=li.dataset.t,k=li.querySelector("input").dataset.k,ty=(k.match(/_([smr])\d/)||[])[1],tx=li.querySelector("span").innerText.replace(/\s+/g," "),low=tx.toLowerCase(),V=P.filter(vsh),set=new Set(),adr=[],add=p=>set.add(p.i);
+ for(const m of tx.matchAll(/\b\d:[A-J]\d{1,2}\b|\b\d:(?:V9|V5|GT|GB)\.\d+\b/g)){adr.push(m[0]);V.forEach(p=>{if(p.t!="t"&&hasAt(p,m[0]))add(p)})}
+ const ks=[...new Set([...tx.matchAll(/\bK(\d{1,2})\b/g)].map(m=>+m[1]))];
+ if(/all 12|every key|each key|touch each|all keys/i.test(tx)||(ks.length>1&&/…/.test(tx)))V.filter(p=>p.t=="m").forEach(add);
+ else ks.forEach(n=>V.forEach(p=>{if((p.t=="m"&&p.j==n-1)||(p.t=="w"&&p.tip.startsWith("K"+n+" ")))add(p)}));
+ [["switch a","Switch A"],["switch b","Switch B"],["hold switch","Hold switch"],["rv_top","RV_TOP"],["rv_emit","RV_EMIT"],["q1","Q1 "],["q2","Q2 "],["lm7805","LM7805"],["uln","ULN"],["ne555","NE555"],["lm358","LM358"],["ca3140","CA3140"]].forEach(([t,n])=>{if(low.includes(t))V.forEach(p=>{if(p.t!="t"&&p.t!="w"&&p.n.includes(n))add(p)})});
+ ["TP1","TP3","TP4","CMP_IN","V_WIPER","RAMP","OUT_E","Node A","Node B"].forEach(n=>{if(tx.includes(n))V.forEach(p=>{if(p.t=="t"&&p.v==n)add(p)})});
+ if(/D2 D1 D0/.test(tx))V.forEach(p=>{if(p.t=="t"&&/^D[012]/.test(p.v))add(p)});
+ if(ty=="r"||(ty=="s"&&/temporar|wire|pot|hold/i.test(tx)))V.forEach(p=>{if(p.tt==T)add(p)});
+ if(/test pot/i.test(tx))V.forEach(p=>{if(p.tt&&/test pot/i.test(p.tip))add(p)});
+ if(/Board 4 rail|rail bridges/i.test(tx))V.forEach(p=>{if(p.g&&p.g.startsWith("Board 4 rails"))add(p)});
+ if(/↔/.test(tx)&&/Board/.test(tx)){const n=/^9V/.test(tx)?"9 V rail board":/^5V/.test(tx)?"5 V rail board":/^GND/.test(tx)?"GND board":"";if(n)V.forEach(p=>{if(p.t=="w"&&p.tip.startsWith(n))add(p)})}
+ const nm=f=>V.forEach(p=>{if(p.t!="x"&&f(p))add(p)}),pot=p=>p.tt&&/test pot/i.test(p.tip);
+ if(/octave/i.test(tx))nm(p=>/^Switch [AB]/.test(p.n));
+ if(/effect switch|distortion/i.test(tx))nm(p=>p.n=="Distortion switch");
+ if(/effect switch|\btone\b/i.test(tx))nm(p=>p.n=="Tone switch");
+ if(/volume|knob/i.test(tx)&&/^(6B|6C|F)$/.test(T))nm(p=>p.t=="w"&&/Volume pot/.test(p.tip));
+ if(/knob/i.test(tx)&&/^(4B|4C|5C)$/.test(T))nm(pot);
+ for(const m of tx.matchAll(/\bI([1-7])(?![\d:])(?:\s*[–-]\s*I?([1-7]))?/g)){const lo=+m[1],hi=+(m[2]||m[1]);nm(p=>{const q=p.t=="r"&&p.tip.match(/output I(\d)/);return q&&+q[1]>=lo&&+q[1]<=hi})}
+ const rl=tx.match(/^(9V|5V) rail, Board (\d)/);if(rl&&!adr.length&&!/↔/.test(tx))adr.push(rl[2]+":"+(rl[1]=="9V"?"V9":"V5")+".8");
+ if(!set.size&&!adr.length){const Dn={"2B":p=>/^U1[AB]/.test(p.n),"2C":p=>p.t=="t"&&p.v=="V_WIPER","3B":p=>/^U3 /.test(p.n),"4B":p=>p.tt=="4B"||(p.t=="t"&&p.v=="CMP_IN"),"4C":p=>p.tt=="4B"||(p.t=="t"&&(p.v=="CMP_IN"||/^D[012]/.test(p.v))),"5A":p=>/^U4 |^Hold switch/.test(p.n),"5B":p=>p.tt=="5B"||(p.t=="t"&&p.v=="TP3"),"5C":p=>p.n=="Hold switch"||(p.t=="t"&&p.v=="TP3"),"5D":p=>p.n=="Hold switch"||(p.t=="t"&&/^TP[13]$/.test(p.v)),"6B":p=>p.t=="w"&&/Volume pot/.test(p.tip)}[T];if(Dn)nm(Dn)}
+ return{idx:[...set],adr,ty,tx}}
+function showFocus(idx,adr,cap,ty){clearFocus();const sv=$("#sv").classList;for(let n=0;n<3&&(sv.contains("wh")||sv.contains("wd"));n++)$("#wb").click();
+ const els=[];idx.forEach(i=>world.querySelectorAll(`[data-i="${i}"],[data-li="${i}"]`).forEach(el=>{el.classList.add("fx");if(el.dataset.i!=null)els.push(el)}));
+ let mk="",x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const grow=(a,b,c,d)=>{x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,c);y1=Math.max(y1,d)};
+ els.forEach(el=>{const b=el.getBBox();grow(b.x,b.y,b.x+b.width,b.y+b.height)});
+ adr.forEach(a=>{const e=pa(a),i=vis.indexOf(e.b);if(i<0)return;const x=cx(e.k=="h"?e.c:rc(e.c)),y=TP+i*SL+(e.k=="h"?RY[e.r]:RL[e.r]);grow(x-14,y-26,x+14,y+14);
+  mk+=`<g class="mk"><circle class="ring" cx="${x}" cy="${y}" r="9" fill="none" stroke="#ef4444" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="5" fill="none" stroke="#fff" stroke-width="3"/><circle cx="${x}" cy="${y}" r="5" fill="none" stroke="#ef4444" stroke-width="1.6"/>${LB(x,y-14,ty=="m"?"MEASURE HERE":"HERE",8,"#fff","#dc2626")}</g>`});
+ world.insertAdjacentHTML("beforeend",mk);world.classList.toggle("fm",els.length>0||adr.length>0);
+ if(x1>x0){const r=vp.getBoundingClientRect(),k=Math.max(.5,Math.min(4.2,Math.min(r.width/(x1-x0+140),r.height/(y1-y0+140))));focus((x0+x1)/2,(y0+y1)/2,k)}
+ const c=$("#cap");c.innerHTML=cap+`<small>${els.length||adr.length?"Highlighted on the board. Click the circuit to clear.":"Nothing to point at on the board for this one: follow the text above."}</small>`;c.style.display="block"}
+document.addEventListener("click",e=>{const t=e.target;if(t.type=="checkbox"||t.closest("[data-tab],#nxs,#rst,[data-go],[data-h]"))return;
+ const li=t.closest("#side li");if(li&&(li.dataset.i||li.dataset.t)){e.stopImmediatePropagation();
+  if(li.dataset.i){const p=P[+li.dataset.i],idx=[p.i];if(p.t=="m")V_=P.filter(q=>q.t=="w"&&q.tip.startsWith("K"+(p.j+1)+" ")).forEach(q=>idx.push(q.i));showFocus(idx,[],li.querySelector("span").innerHTML.replace(/<small>/g," · <small>"),"")}
+  else{const r=rowTargets(li);showFocus(r.idx,r.adr,"<b>"+r.tx.replace(/📍.*$/,"").trim()+"</b>",r.ty)}return}
+ if(t.closest("#vp")&&!t.closest("#ctl,#fw")&&clk<5)clearFocus()},true);
+addEventListener("keydown",e=>{if(e.key=="Escape")clearFocus()});
+let V_;
+{const sl=$("#dm"),ap2=()=>{const v=+sl.value/100,r=document.documentElement.style;r.setProperty("--dp",Math.max(.03,1-v));r.setProperty("--dl",Math.min(1,1-v+.18));$("#dmv").textContent=sl.value+"%";try{localStorage.setItem("bbdim",sl.value)}catch(e){}};try{const q=localStorage.getItem("bbdim");if(q!==null)sl.value=q}catch(e){}sl.oninput=ap2;ap2()}
 let wm=0;$("#wb").onclick=()=>{wm=(wm+1)%3;const v=$("#sv").classList;v.toggle("wd",wm==1);v.toggle("wh",wm==2);$("#wb").textContent="Wires: "+["on","faded","hidden"][wm]};
 $("#lbb").onclick=()=>{const v=$("#sv").classList;v.toggle("nl");$("#lbb").textContent="Labels: "+(v.contains("nl")?"off":"on")};
 $("#pnl").onclick=()=>{document.querySelector("main").classList.toggle("wide");fit()};
