@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BC557 + NE555 bench test</title>
+<style>
+:root{--bg:#f1f5f9;--pn:#fff;--bd:#cbd5e1;--tx:#0f172a;--mu:#475569;--ac:#0369a1;--vp:#d5dde9}
+@media(prefers-color-scheme:dark){:root{--bg:#0f172a;--pn:#1e293b;--bd:#334155;--tx:#f1f5f9;--mu:#94a3b8;--ac:#38bdf8;--vp:#111b2e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+header{background:var(--pn);border-bottom:1px solid var(--bd);padding:8px 12px}h1{font-size:15px;margin:0}header small{color:var(--mu)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:12px;padding:12px;max-width:1700px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+#vp{position:relative;height:72vh;min-height:360px;background:var(--vp);border:1px solid var(--bd);border-radius:12px;overflow:hidden;touch-action:none;cursor:grab}
+svg{width:100%;height:100%;display:block}text{font-family:system-ui,sans-serif;pointer-events:none;user-select:none}
+#ctl{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+button,select,input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:5px 10px}button{cursor:pointer}button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+aside{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;max-height:72vh;overflow:auto}@media(max-width:900px){aside{max-height:none}}
+.tb{display:flex;gap:4px;margin-bottom:8px}.tb button{flex:1}
+h3{font-size:13px;margin:14px 0 4px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}
+ul{list-style:none;margin:0;padding:0}li{display:flex;gap:8px;padding:7px 8px;margin:3px 0;border:1px solid var(--bd);border-left:3px solid var(--bd);border-radius:8px;cursor:pointer;font-size:13px}
+li.dn{border-left-color:#16a34a;opacity:.55}li input{width:16px;height:16px;flex:none;margin-top:2px}li small{display:block;color:var(--mu)}code{font-size:11px;color:var(--ac)}
+.wn{background:#fef3c7;color:#78350f;border-radius:8px;padding:7px 10px;margin:6px 0;font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-top:1px solid var(--bd);padding:4px 3px;vertical-align:top;text-align:left}td input{width:74px;padding:2px 6px}
+details{border:1px solid var(--bd);border-radius:10px;padding:0 10px 8px;margin:8px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
+.p.dim,.lt.dim{opacity:.16}.p:hover{filter:drop-shadow(0 0 3px #facc15)}.p.fx{filter:drop-shadow(0 0 3px #facc15) drop-shadow(0 0 6px #facc15)}
+.tmp{filter:drop-shadow(0 0 3px #f59e0b) drop-shadow(0 0 6px #f59e0b)}
+#tt{position:fixed;display:none;z-index:9;max-width:280px;background:#0f172a;color:#f1f5f9;border:1px solid #facc15;border-radius:8px;padding:8px 10px;font-size:13px;pointer-events:none}
+.big{font-size:26px;font-weight:700}
+</style></head><body>
+<header><h1>BC557 + NE555 bench test <small>· one spare breadboard · you set the base voltage from a lab supply · piezo on U3 pin 3</small></h1></header>
+<main><section><div id="vp"><svg id="sv"><g id="w"></g></svg><div id="ctl">
+<button id="src">5 V from: supply CH3</button><button id="zo">−</button><button id="zi">+</button><button id="zf">Fit</button></div></div>
+<p style="color:var(--mu);font-size:12px">Drag to pan, scroll or pinch to zoom, hover a part to identify it, click a step to see it. Orange glow = temporary (Test A only). Red = 9 V, orange = 5 V, black = GND, green = signal, purple = your variable voltage.</p></section>
+<aside><div class="tb"><button data-t="b">① Build</button><button data-t="t">② Test</button><button data-t="v">③ Voltage ↔ pitch</button></div><div id="bd"></div></aside></main><div id="tt"></div>
+<script>
+const $=s=>document.querySelector(s),PX=13,X0=44;
+const RY={A:58,B:71,C:84,D:97,E:110,F:152,G:165,H:178,I:191,J:204},RL={V9:16,GT:29,V5:237,GB:250};
+const cx=c=>X0+(c-1)*PX;
+const COL={r:"#dc2626",o:"#f97316",k:"#1f2937",g:"#16a34a",p:"#9333ea",y:"#16a34a",b:"#2563eb"};
+let use7805=false,tab="b",sel=null,T={x:0,y:0,k:1};
+/* parts: id, type, ends, label, group, tip, flags */
+const P=[];const add=(t,e,n,g,tip,o={})=>P.push({i:P.length,t,e,n,g,tip,...o});
+const G1="1 · Supply leads and rails",G2="2 · NE555 (tone maker)",G3="3 · Piezo",G4="Test A only · temporary resistor",G5="4 · BC557 (voltage → current)";
+add("w",["^CH1 + (9.0 V)","V9.2"],"CH1 + → 9 V rail",G1,"Set CH1 to 9.0 V, current limit about 100 mA.",{c:"r"});
+add("w",["^CH1 −","GT.4"],"CH1 − → GND rail",G1,"Supply ground.",{c:"k"});
+add("w",["GT.62","GB.62"],"Join the two GND rails",G1,"Top GND to bottom GND.",{c:"k"});
+["V9","GT","V5","GB"].forEach(r=>add("w",[r+".31",r+".33"],"Bridge the "+({V9:"9 V",V5:"5 V",GT:"top GND",GB:"bottom GND"}[r])+" rail",G1,"Only needed if this rail is split in the middle (no beep from end to end).",{c:r=="V9"?"r":r=="V5"?"o":"k"}));
+add("w",["^CH3 + (5.0 V)","V5.4"],"CH3 + → 5 V rail",G1,"The fixed 5 V output of the supply.",{c:"o",src:"ch3"});
+add("w",["^CH3 −","GB.5"],"CH3 − → GND rail",G1,"All supply negatives must be joined, or nothing works.",{c:"k",src:"ch3"});
+add("v",["H3"],"LM7805 (makes 5 V)",G1,"Printed face toward you, left to right: IN (column 3), GND (column 4), OUT (column 5).",{src:"reg"});
+add("w",["V9.8","J3"],"9 V rail → LM7805 IN",G1,"",{c:"r",src:"reg"});
+add("w",["J4","GB.9"],"LM7805 GND → GND rail",G1,"",{c:"k",src:"reg"});
+add("w",["J5","V5.10"],"LM7805 OUT → 5 V rail",G1,"",{c:"o",src:"reg"});
+
+add("i",["F40"],"U3 NE555",G2,"Notch to the LEFT. Pin 1 is bottom-left (F40), pin 8 is top-left (E40).");
+add("w",["J40","GB.40"],"Pin 1 → GND",G2,"",{c:"k"});
+add("w",["A40","V5.40"],"Pin 8 → 5 V",G2,"",{c:"o"});
+add("w",["J43","V5.44"],"Pin 4 (reset) → 5 V",G2,"Without this the 555 is held off and stays silent.",{c:"o"});
+add("c",["D40","G40"],"100 nF ceramic",G2,"Marked 104. Across pins 8 and 1.",{v:"100nF",sh:-17});
+add("c",["C40","H40"],"10 µF electrolytic",G2,"Long leg (+) in C40, striped leg (−) in H40.",{v:"10µF",el:1,sh:-38});
+add("c",["A43","GT.43"],"10 nF on pin 5",G2,"Marked 103. Pin 5 to GND.",{v:"10nF"});
+add("w",["J32","J33"],"Widen RAMP to two columns",G2,"Columns 32 and 33 (rows F–J) are now one point, called RAMP.",{c:"y"});
+add("c",["I32","GB.32"],"22 nF timing capacitor",G2,"Marked 223. NOT 104 (100 nF) and NOT 103 (10 nF). It sets the pitch.",{v:"22nF"});
+add("w",["J41","H32"],"Pin 2 → RAMP",G2,"",{c:"y"});
+add("w",["A42","G32"],"Pin 6 → RAMP",G2,"",{c:"y"});
+add("r",["A41","A37"],"1 kΩ on pin 7 (brown black red)",G2,"Never wire pin 7 straight to RAMP. Test A later swaps this for 10 kΩ to make the sound louder.",{v:"1k/10k"});
+add("w",["B37","F32"],"Other end of that resistor → RAMP",G2,"",{c:"y"});
+
+add("r",["I42","I47"],"220 Ω (red red brown)",G3,"From pin 3 (column 42) to column 47.",{v:"220"});
+add("w",["H47","^PIEZO +"],"Piezo lead 1",G3,"Red wire of the disc into H47.",{c:"g"});
+add("w",["^PIEZO −","GB.47"],"Piezo lead 2 → GND",G3,"Black wire of the disc into the GND rail.",{c:"k"});
+
+add("r",["V5.34","G33"],"TEMP 33 kΩ: 5 V → RAMP",G4,"Stands in for the transistor so the 555 can be tested alone. REMOVE before Test B.",{v:"33k",tmp:1});
+
+add("q",["H20"],"Q1 BC557",G5,"Flat face toward you, left to right: C (column 20), B (21), E (22).");
+add("r",["V9.26","A26"],"33 kΩ from 9 V (orange orange orange)",G5,"Limits the current, so no base voltage from 0 to 9 V can hurt the transistor.",{v:"33k"});
+add("u",["C26"],"RV_EMIT set to 3.6 kΩ",G5,"Set it off the board: 3.60 kΩ between pin 1 and the middle pin. Pin 1 = C26, middle = C27, third pin (C28) stays unused. No spare pot? Use a 3.3 kΩ resistor from C26 to C27.");
+add("w",["A27","G22"],"RV_EMIT middle → Q1 emitter",G5,"",{c:"b"});
+add("w",["J20","F33"],"Q1 collector → RAMP",G5,"",{c:"y"});
+add("r",["I14","I21"],"10 kΩ to the base (brown black orange)",G5,"Protects the transistor if a lead is in the wrong hole. Hardly changes the voltage.",{v:"10k"});
+add("w",["^CH2 + (VARIABLE)","H14"],"CH2 + → your variable voltage",G5,"Start at 7.25 V. Never above 9 V. Current limit about 10 mA.",{c:"p"});
+add("w",["^CH2 −","GB.15"],"CH2 − → GND rail",G5,"Must share ground with CH1.",{c:"k"});
+
+const vis=p=>!p.src||(p.src=="ch3")!=use7805;
+/* geometry */
+function pt(a){if(a[0]=="^")return null;let m=a.match(/^([A-J])(\d+)$/);if(m)return{x:cx(+m[2]),y:RY[m[1]]};const[r,c]=a.split(".");return{x:cx(+c),y:RL[r]}}
+const OFF={"^CH1 + (9.0 V)":[2,-16],"^CH1 −":[9,-38],"^CH3 + (5.0 V)":[2,285],"^CH3 −":[7,310],"^CH2 + (VARIABLE)":[15,335],"^CH2 −":[18,285],"^PIEZO +":[47,285],"^PIEZO −":[53,307]};
+const off=a=>({x:cx(OFF[a][0]),y:OFF[a][1],ext:a.slice(1)});
+const LB=(x,y,t,s=8,f="#111827",h="#fff")=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" stroke="${h}" stroke-width="2" paint-order="stroke" text-anchor="middle" font-weight="700">${t}</text>`;
+function draw(p){const a=p.e[0][0]=="^"?off(p.e[0]):pt(p.e[0]),b=p.e[1]?(p.e[1][0]=="^"?off(p.e[1]):pt(p.e[1])):null;let s="",l="";
+ if(p.t=="w"){const c=COL[p.c],L=Math.hypot(b.x-a.x,b.y-a.y)||1,k=Math.min(L*.18,22)*(p.i%2?1:-1),d=`M${a.x} ${a.y}Q${(a.x+b.x)/2-(b.y-a.y)/L*k} ${(a.y+b.y)/2+(b.x-a.x)/L*k} ${b.x} ${b.y}`;
+  s=`<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="5.2"/><path d="${d}" fill="none" stroke="${c}" stroke-width="3"/>`;
+  [a,b].forEach(q=>{if(q.ext){const w=q.ext.length*5.4+12;s+=`<rect x="${q.x-w/2}" y="${q.y-8}" width="${w}" height="16" rx="4" fill="${c}" stroke="#fff"/>`;l+=LB(q.x,q.y+3,q.ext,8.5,"#fff",c)}else s+=`<circle cx="${q.x}" cy="${q.y}" r="3.2" fill="${c}" stroke="#fff"/>`})}
+ else if(p.t=="r"||p.t=="c"){const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),len=Math.min(p.t=="r"?22:p.el?17:11,L-2),mx=(a.x+b.x)/2+(p.sh||0),my=(a.y+b.y)/2,f=p.t=="r"?"#d6b88a":p.el?"#1e40af":"#d97706";
+  s=`<path d="M${a.x} ${a.y}L${mx} ${my-(p.sh?14:0)}L${mx} ${my+(p.sh?14:0)}L${b.x} ${b.y}" fill="none" stroke="#94a3b8" stroke-width="1.8"/><circle cx="${a.x}" cy="${a.y}" r="2.6" fill="#94a3b8"/><circle cx="${b.x}" cy="${b.y}" r="2.6" fill="#94a3b8"/><g transform="translate(${mx} ${my}) rotate(${Math.atan2(dy,dx)*57.3})"><rect x="${-len/2}" y="-4.5" width="${len}" height="9" rx="2.5" fill="${f}" stroke="#0007"/></g>`;
+  const vert=Math.abs(dy)>Math.abs(dx);l=LB(vert?mx+(p.sh?-14:13):mx,vert?my+3:my-7,p.v,7);if(p.el)l+=LB(a.x-9,a.y+3,"+",11,"#dc2626")}
+ else if(p.t=="i"){const x0=a.x-8,w=3*PX+16;s=`<rect x="${x0}" y="99" width="${w}" height="64" rx="3" fill="#1f2937"/><path d="M${x0} 125a6 6 0 0 1 0 12" fill="#64748b"/>`;l=LB(x0+w/2+2,134,"NE555",8.5,"#fff","#1f2937");
+  ["GND","TRG","OUT","RST"].forEach((n,k)=>{const x=a.x+k*PX;s+=`<circle cx="${x}" cy="110" r="2.6" fill="#4ade80"/><circle cx="${x}" cy="152" r="2.6" fill="#4ade80"/>`;l+=LB(x,161,k+1,7,"#cbd5e1","#1f2937")+LB(x,108,8-k,7,"#cbd5e1","#1f2937")+LB(x,146,n,5.5,"#fcd34d","#1f2937")+LB(x,122,["V+","DIS","THR","CTL"][k],5.5,"#fcd34d","#1f2937")})}
+ else if(p.t=="q"||p.t=="v"){const x0=a.x-8,x1=a.x+2*PX+8,yt=a.y-27,yb=a.y-4;[0,1,2].forEach(k=>s+=`<line x1="${a.x+k*PX}" y1="${yb}" x2="${a.x+k*PX}" y2="${a.y}" stroke="#94a3b8" stroke-width="2"/>`);s+=`<path d="M${x0} ${yb}V${yt+11}A10 10 0 0 1 ${x0+10} ${yt}H${x1-10}A10 10 0 0 1 ${x1} ${yt+11}V${yb}Z" fill="#111827"/>`;
+  l=LB(a.x+PX,yt+15,p.t=="q"?"BC557":"7805",7,"#fff","#111827");(p.t=="q"?["C","B","E"]:["IN","G","OUT"]).forEach((n,k)=>l+=LB(a.x+k*PX,a.y+11,n,7,"#7c2d12"))}
+ else{s=`<rect x="${a.x-8}" y="${a.y-8}" width="${2*PX+16}" height="30" rx="3" fill="#2563eb"/><circle cx="${a.x+PX}" cy="${a.y+4}" r="7" fill="#e5e7eb"/>`;l=LB(a.x+PX,a.y+20,"RV_EMIT",7,"#fff","#2563eb")}
+ return[s,l]}
+function board(){const x0=X0-26,w=cx(63)-X0+52;let d="",s=`<rect x="${x0}" y="0" width="${w}" height="266" rx="8" fill="#e9e6dc" stroke="#8d897d"/><rect x="${x0+4}" y="119" width="${w-8}" height="24" fill="#d0ccbf"/>`;
+ for(let c=1;c<=63;c++){for(const r in RY)d+=`M${cx(c)} ${RY[r]}h0`;if(c%6)for(const r in RL)d+=`M${cx(c)} ${RL[r]}h0`}
+ [[9,"#dc2626"],[36,"#2563eb"],[229,"#dc2626"],[257,"#2563eb"]].forEach(([y,c])=>s+=`<path d="M${x0+8} ${y}H${x0+w-8}" stroke="${c}" stroke-width="1.5"/>`);
+ [["9V",19,"#dc2626"],["GND",32,"#2563eb"],["5V",240,"#dc2626"],["GND",253,"#2563eb"]].forEach(([t,y,c])=>s+=LB(x0+9,y,t,7,c,"#e9e6dc"));
+ for(const r in RY)s+=LB(X0-13,RY[r]+3,r,9,"#4b473e","#e9e6dc");
+ for(let c=1;c<=63;c++)if(c==1||!(c%5)||[14,21,22,26,32,33,37,40,42,43,47].includes(c))s+=LB(cx(c),48,c,7,"#4b473e","#e9e6dc")+LB(cx(c),222,c,7,"#4b473e","#e9e6dc");
+ return s+`<path d="${d}" stroke="#3f3b33" stroke-width="5" stroke-linecap="round"/>`}
+function render(){const o={i:0,q:0,v:0,u:0,r:1,c:1,w:2};let s=board(),tx="";
+ P.filter(vis).sort((a,b)=>o[a.t]-o[b.t]).forEach(p=>{const[g,l]=draw(p),k=sel?(sel.includes(p.i)?" fx":" dim"):(p.tmp?" tmp":"");s+=`<g class="p${k}" data-i="${p.i}">${g}</g>`;tx+=`<g class="lt${sel&&!sel.includes(p.i)?" dim":""}">${l}</g>`});$("#w").innerHTML=s+tx}
+/* model: PNP current source charging 22 nF between 1/3 and 2/3 of 5 V */
+const C=22e-9;
+function model(vin,rd){const I=(9-0.55-vin)/36600;if(I<=0.5e-6)return{I:0,f:0,low:0};const tc=C*(5/3)/I,td=rd*C*Math.log((10/3-I*rd)/(5/3-I*rd)),f=1/(tc+td);return{I,f,low:td*f,sat:vin<3}}
+/* storage */
+const get=k=>{try{return localStorage.getItem("bt_"+k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem("bt_"+k,v)}catch(e){}};
+const li=(k,h,ids)=>`<li class="${get(k)=="1"?"dn":""}" ${ids?`data-ids="${ids}"`:""}><input type="checkbox" data-k="${k}" ${get(k)=="1"?"checked":""} aria-label="done"><span>${h}</span></li>`;
+const addr=p=>p.e.map(a=>a[0]=="^"?a.slice(1):a.replace(/^(V9|V5|GT|GB)\.\d+$/,(m,r)=>({V9:"9V rail",V5:"5V rail",GT:"GND rail",GB:"GND rail"}[r]))).join(" → ");
+const group=g=>`<h3>${g}</h3><ul>${P.filter(p=>p.g==g&&vis(p)).map(p=>li("p"+p.i,`<b>${p.n}</b> <code>${addr(p)}</code><small>${p.tip}</small>`,p.i)).join("")}</ul>`;
+const ids=f=>P.filter(p=>vis(p)&&f(p)).map(p=>p.i).join(",");
+const test=(k,title,steps,meas,fail)=>`<details open><summary>${title}</summary><ul>${steps.map((x,i)=>li(k+"s"+i,x[0]||x,x[1])).join("")}</ul><h3>Expect</h3><ul>${meas.map((x,i)=>li(k+"m"+i,x)).join("")}</ul>${fail?`<h3>If it fails</h3><table>${fail.map(f=>`<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join("")}</table>`:""}</details>`;
+const SWEEP=[8.6,8.2,8.0,7.74,7.5,7.25,7.11,6.5,6.0,5.55,5.0,4.0];
+function panel(){document.querySelectorAll(".tb button").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));let h="";
+ if(tab=="b"){h=`<div class="wn">Build in this order: groups 1–3, then the temporary resistor, then run Test A. Add the BC557 (group 4) only after Test A makes sound.</div><div class="wn">Parts: use a spare NE555 and BC557, or move them from yesterday's board. Unplug everything before moving parts.</div>`+[G1,G2,G3,G4,G5].map(group).join("")}
+ else if(tab=="t"){h=test("t0","Test 0 · Check the parts (power off)",[
+   "Piezo must be passive (bare disc, or a buzzer with no electronics). If the lab has a function generator: connect the piezo straight to it, 1 kHz square, 5 Vpp. You should hear it clearly.",
+   "BC557, meter in diode mode: BLACK probe on the middle leg (base), RED on each outer leg in turn. Both read about 0.6–0.75 V. Swap the probes: both read open.",
+   "Set CH1 = 9.0 V, CH3 = 5.0 V, CH2 = 7.25 V with the outputs OFF. Supply in independent mode (not series or tracking)."],["The piezo clicks or beeps","The BC557 reads as above"],[["No sound from the generator","The piezo is broken or a lead is off. Fix this first."],["BC557 readings differ","Wrong pinout or a dead transistor. Try the other one."]])
+ +test("tA","Test A · NE555 + piezo alone (no transistor)",[
+   ["Groups 1–3 built, plus the temporary 33 kΩ. No BC557 yet.",ids(p=>p.g==G4)],
+   "Turn on 9 V and 5 V.",
+   ["If it is faint: power off, change the 1 kΩ on pin 7 to 10 kΩ, power on. Keep 10 kΩ for the listening tests.",ids(p=>p.v=="1k/10k")]],
+   ["5 V rail reads 4.9–5.1 V","With 1 kΩ: about 1.9 kHz on pin 3 (column 42), thin and quiet","With 10 kΩ: about 1.3 kHz, clearly louder","Power off, then REMOVE the temporary 33 kΩ"],
+   [["No sound, no frequency","Pin 8 and pin 4 both at 5 V? Pin 1 at 0 V? Pins 2 and 6 on RAMP? Notch to the left?"],["Frequency but no sound","220 Ω or piezo in the wrong column (H47 and I47 must share column 47)"],["Very high or wrong pitch","Check the capacitor is marked 223"]])
+ +test("tB","Test B · Add the BC557",[
+   ["Power off. Add group 4. Temporary 33 kΩ must be gone.",ids(p=>p.g==G5)],
+   "Check CH2 = 7.25 V. Turn on CH1 (9 V) and CH3 (5 V) FIRST, then CH2. Turn off in the reverse order."],
+   ["Pin 3: about 770 Hz with the 10 kΩ on pin 7, 880 Hz with 1 kΩ (±25 % is fine), a steady tone","9 V rail to Q1 emitter (column 22): about 1.2 V","Base (column 21): about 7.25 V"],
+   [["Silent, but Test A passed","The fault is around Q1: C B E order, 33 kΩ, RV_EMIT, the collector wire to RAMP"],["Emitter reading is 0 V","Q1 is off: CH2 too high, or no 9 V on the 33 kΩ, or grounds not joined"],["Emitter reading is far from 1.2 V","Check CH2 at column 21, then check RV_EMIT (3.6 kΩ) and the 33 kΩ"]])
+ +test("tC","Test C · Turn the voltage knob",[
+   "Raise CH2 slowly from 6 V to 8.6 V while listening.","Fill in the frequencies on the ③ Voltage ↔ pitch tab."],
+   ["Higher voltage gives a LOWER note","Near 8.5 V and above the sound stops","The note changes smoothly, with no jumps"])
+ +`<h3>What the result tells you</h3><table><tr><td>Test A fails</td><td>NE555 section or piezo</td></tr><tr><td>A passes, B fails</td><td>BC557 section</td></tr><tr><td>A, B, C pass</td><td>These parts and this circuit work. Yesterday's problem is in the V_WIPER voltage from the keys, or in that board's wiring or power.</td></tr></table>
+ <details><summary>After it passes: try the real keys</summary><p>Power off. Power Boards 1–2 from CH1's 9 V instead of the adapter and join their GND to this board's GND. Unplug CH2, then run a wire from 2:J31 on Board 2 to H14 here. Take the Q1 base wire (2:J43 → 2:J31) off Board 2 first. Touching a key should now change the note.</p></details>`}
+ else{h=`<h3>Set CH2, compare the pitch</h3><div class="wn">Use 4 V to 8.4 V. About 8.5 V and above is silent because the transistor is off. Below about 3 V the transistor runs out of headroom and the sound can stop. So 3.33 V is too close to the edge; 5.55 V is fine. Your keys only produce 7.11–7.74 V.</div>
+ <p>CH2 = <b id="vv"></b> V<br><input type="range" id="vr" min="3.5" max="9" step="0.01" value="${get("vin")||7.25}" style="width:100%"></p><p><span class="big" id="ff"></span><br><span id="ee"></span></p>
+ <p><select id="rd"><option value="1000">Pin 7 resistor: 1 kΩ</option><option value="10000">Pin 7 resistor: 10 kΩ</option></select> <button id="pl">▶ Hear the expected pitch</button></p>
+ <table><tr><th>CH2</th><th>Expected</th><th>Measured Hz</th><th></th></tr>${SWEEP.map((v,i)=>`<tr data-v="${v}"><td>${v.toFixed(2)} V</td><td class="ex"></td><td><input type="number" inputmode="decimal" data-m="${i}" value="${get("m"+i)||""}"></td><td class="ok"></td></tr>`).join("")}</table><p style="color:var(--mu);font-size:12px">These are calculated estimates, assuming a 0.55 V emitter–base drop, ideal 555 thresholds, 9.0 V and 5.0 V. Real parts can differ by 25 %, more near 8 V. What matters is the trend.</p>`}
+ $("#bd").innerHTML=h;if(tab=="v")volts()}
+let ac,osc;
+function stop(){if(osc){osc.stop();osc=null}const b=$("#pl");if(b)b.textContent="▶ Hear the expected pitch"}
+function tone(){const m=model(+$("#vr").value,+$("#rd").value);if(!m.f)return stop();ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(osc)osc.stop();
+ const N=80,re=new Float32Array(N),im=new Float32Array(N);for(let n=1;n<N;n++){const a=Math.sin(Math.PI*n*m.low)/n;re[n]=a*Math.cos(Math.PI*n*m.low);im[n]=a*Math.sin(Math.PI*n*m.low)}
+ osc=ac.createOscillator();const g=ac.createGain();g.gain.value=.15;osc.setPeriodicWave(ac.createPeriodicWave(re,im,{disableNormalization:false}));osc.frequency.value=m.f;osc.connect(g).connect(ac.destination);osc.start();$("#pl").textContent="■ Stop"}
+function volts(){const rd=+(get("rd")||1000);$("#rd").value=rd;
+ const up=()=>{const v=+$("#vr").value,r=+$("#rd").value,m=model(v,r);put("vin",v);put("rd",r);$("#vv").textContent=v.toFixed(2);$("#ff").textContent=m.f?Math.round(m.f)+" Hz":"Silent";$("#ee").textContent=m.f?"9 V rail to emitter ≈ "+(m.I*36600).toFixed(2)+" V"+(m.sat?" · may stall (too low)":""):"Transistor is off";
+  document.querySelectorAll("tr[data-v]").forEach(t=>{const e=model(+t.dataset.v,r).f,i=t.querySelector("input"),x=+i.value;t.querySelector(".ex").textContent=e?Math.round(e)+" Hz":"silent";t.querySelector(".ok").textContent=i.value===""?"":(e?Math.abs(x-e)/e<=.25:x==0)?"✓":"✗"})};
+ $("#vr").oninput=()=>{up();if(osc)tone()};$("#rd").onchange=()=>{up();if(osc)tone()};$("#pl").onclick=()=>osc?stop():tone();
+ document.querySelectorAll("[data-m]").forEach(i=>i.oninput=()=>{put("m"+i.dataset.m,i.value);up()});up()}
+/* view */
+const vp=$("#vp");
+const ap=()=>$("#w").setAttribute("transform",`translate(${T.x} ${T.y}) scale(${T.k})`);
+function box(x0,y0,x1,y1){const r=vp.getBoundingClientRect(),k=Math.min(4,r.width/(x1-x0),r.height/(y1-y0));T={k,x:r.width/2-(x0+x1)/2*k,y:r.height/2-(y0+y1)/2*k};ap()}
+const fit=()=>box(0,-60,X0+63*PX+5,350);
+function zm(f,x,y){const k=Math.max(.2,Math.min(8,T.k*f));T.x=x-(x-T.x)*k/T.k;T.y=y-(y-T.y)*k/T.k;T.k=k;ap()}
+function show(list){sel=list;render();let a=1e9,b=1e9,c=-1e9,d=-1e9;list.forEach(i=>{const e=document.querySelector(`.p[data-i="${i}"]`);if(!e)return;const r=e.getBBox();a=Math.min(a,r.x);b=Math.min(b,r.y);c=Math.max(c,r.x+r.width);d=Math.max(d,r.y+r.height)});if(c>a)box(a-60,b-50,c+60,d+50);if(innerWidth<=900)vp.scrollIntoView({behavior:"smooth"})}
+document.addEventListener("click",e=>{const t=e.target,tb=t.closest(".tb button");if(tb){tab=tb.dataset.t;stop();panel();return}
+ if(t.dataset&&t.dataset.k){put(t.dataset.k,t.checked?"1":"0");t.closest("li").classList.toggle("dn",t.checked);return}
+ const l=t.closest("li[data-ids]");if(l&&l.dataset.ids)show(l.dataset.ids.split(",").map(Number))});
+const pts=new Map();let ld=0,moved=0;
+vp.addEventListener("pointerdown",e=>{if(e.target.closest("#ctl"))return;pts.set(e.pointerId,e);ld=0;moved=0});
+["pointerup","pointercancel"].forEach(n=>addEventListener(n,e=>{if(n=="pointerup"&&pts.has(e.pointerId)&&moved<5&&sel){sel=null;render()}pts.delete(e.pointerId);ld=0}));
+vp.addEventListener("pointermove",e=>{const o=pts.get(e.pointerId);if(o){pts.set(e.pointerId,e);if(pts.size==1){moved+=Math.abs(e.clientX-o.clientX)+Math.abs(e.clientY-o.clientY);T.x+=e.clientX-o.clientX;T.y+=e.clientY-o.clientY;ap()}else{moved=9;const[a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),r=vp.getBoundingClientRect();if(ld)zm(d/ld,(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top);ld=d}}
+ const g=e.target.closest(".p"),tt=$("#tt");if(!g){tt.style.display="none";return}const p=P[g.dataset.i];tt.innerHTML=`<b>${p.n}</b><br>${p.tip}<br><i>${addr(p)}</i>`;tt.style.display="block";tt.style.left=Math.min(e.clientX+14,innerWidth-290)+"px";tt.style.top=e.clientY+14+"px"});
+vp.addEventListener("pointerleave",()=>$("#tt").style.display="none");
+vp.addEventListener("wheel",e=>{e.preventDefault();const r=vp.getBoundingClientRect();zm(e.deltaY<0?1.18:1/1.18,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$("#zi").onclick=()=>zm(1.3,vp.clientWidth/2,vp.clientHeight/2);$("#zo").onclick=()=>zm(1/1.3,vp.clientWidth/2,vp.clientHeight/2);
+$("#zf").onclick=()=>{sel=null;render();fit()};
+$("#src").onclick=()=>{use7805=!use7805;sel=null;$("#src").textContent="5 V from: "+(use7805?"LM7805":"supply CH3");render();panel()};
+addEventListener("resize",fit);render();panel();fit();
+</script></body></html>
