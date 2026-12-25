@@ -24,36 +24,24 @@
   a.card h2 { font-size: 1.1rem; margin-bottom: 4px; }
   a.card p { color: #5f6368; font-size: 0.92rem; line-height: 1.45; }
   a.card .go { color: #1a73e8; font-weight: 600; font-size: 0.9rem; margin-top: 10px; display: inline-block; }
+  details.previous { margin-top: 6px; }
+  details.previous > summary {
+    list-style: none; cursor: pointer; user-select: none;
+    background: #eceef1; border: 1px solid #dfe1e5; border-radius: 12px;
+    padding: 14px 20px; font-weight: 600; font-size: 1rem; color: #3c4043;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  details.previous > summary::-webkit-details-marker { display: none; }
+  details.previous > summary::after { content: "▸"; color: #5f6368; font-size: 1.1rem; }
+  details.previous[open] > summary { margin-bottom: 14px; }
+  details.previous[open] > summary::after { content: "▾"; }
+  details.previous > summary:hover { border-color: #1a73e8; }
 </style>
 </head>
 <body>
 <main>
   <h1>CSE350 12-Key Synthesizer — Breadboard Guides</h1>
   <p class="sub">Pick the guide that matches the boards you have.</p>
-
-  <a class="card" href="breadboard.html">
-    <h2>Four Full Boards</h2>
-    <p>Standard build on four 830-hole boards.</p>
-    <span class="go">Open guide →</span>
-  </a>
-
-  <a class="card" href="breadboard-phased.html">
-    <h2>Phased Build</h2>
-    <p>Phase 1: build on 3 boards now. Phase 2: add Board 4 when it arrives.</p>
-    <span class="go">Open guide →</span>
-  </a>
-
-  <a class="card" href="breadboard-fast-track.html">
-    <h2>Fast Track</h2>
-    <p>Phased build with a fast audio test first, so you hear sound early. Phase 1 on 3 boards, Phase 2 adds Board 4.</p>
-    <span class="go">Open guide →</span>
-  </a>
-
-  <a class="card" href="ne555-ladder-keyboard.html">
-    <h2>12-Key NE555 Resistor-Ladder Keyboard</h2>
-    <p>Two versions in one page, switch at the top: push-button (one board, 5 V) and touch sensor (TTP223 + 74HC4066).</p>
-    <span class="go">Open guide →</span>
-  </a>
 
   <a class="card" href="bc557-ne555-bench-test.html">
     <h2>BC557 + NE555 Bench Test</h2>
@@ -72,6 +60,34 @@
     <p>Draft wide-pitch variant of the merged build guide.</p>
     <span class="go">Open guide →</span>
   </a>
+
+  <details class="previous">
+    <summary>Previous</summary>
+
+    <a class="card" href="breadboard.html">
+      <h2>Four Full Boards</h2>
+      <p>Standard build on four 830-hole boards.</p>
+      <span class="go">Open guide →</span>
+    </a>
+
+    <a class="card" href="breadboard-phased.html">
+      <h2>Phased Build</h2>
+      <p>Phase 1: build on 3 boards now. Phase 2: add Board 4 when it arrives.</p>
+      <span class="go">Open guide →</span>
+    </a>
+
+    <a class="card" href="breadboard-fast-track.html">
+      <h2>Fast Track</h2>
+      <p>Phased build with a fast audio test first, so you hear sound early. Phase 1 on 3 boards, Phase 2 adds Board 4.</p>
+      <span class="go">Open guide →</span>
+    </a>
+
+    <a class="card" href="ne555-ladder-keyboard.html">
+      <h2>12-Key NE555 Resistor-Ladder Keyboard</h2>
+      <p>Two versions in one page, switch at the top: push-button (one board, 5 V) and touch sensor (TTP223 + 74HC4066).</p>
+      <span class="go">Open guide →</span>
+    </a>
+  </details>
 </main>
 </body>
 </html>
